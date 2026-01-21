@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  novelbin-downloader:
+    build: .
+    container_name: novelbin-downloader
+    
+    # Web UI accessible at http://localhost:6238
+    ports:
+      - "6238:6238"
+    
+    # Mount appdata directory for persistent storage
+    # All application data (downloads, epubs, database) stored in appdata
+    volumes:
+      # Chapter downloads from fanmtl.com
+      # Local: ./appdata/downloads
+      # UnRaid: /mnt/user/appdata/novelbin-downloader/downloads
+      - /mnt/user/appdata/novelbin-downloader/downloads:/app/downloads
+      
+      # Generated EPUB files (can be linked to Komga)
+      # Local: ./appdata/epubs
+      # UnRaid: /mnt/user/appdata/novelbin-downloader/epubs
+      - /mnt/user/appdata/novelbin-downloader/epubs:/app/epubs
+      
+      # Application data (SQLite database)
+      # Local: ./appdata/data
+      # UnRaid: /mnt/user/appdata/novelbin-downloader/data
+      - /mnt/user/appdata/novelbin-downloader/data:/app/data
+    
+    environment:
+      - DOWNLOAD_DIR=/app/downloads
+      - EPUB_DIR=/app/epubs
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/novelbin.db
+      - DEBUG=False
+    
+    restart: unless-stopped
+    networks:
+      - novelbin-network
+
+networks:
+  novelbin-network:
+    driver: bridge
